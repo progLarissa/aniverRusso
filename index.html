@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem conhece o Russo?</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#3B2A20; --bg2:#47342A; --bg3:#574034;
+  --gold:#D29360; --gold-soft:rgba(210,147,96,.18); --gold-line:rgba(210,147,96,.4);
+  --cream:#F3E6D3; --muted:rgba(243,230,211,.72);
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Jost',system-ui,sans-serif;
+}
+html{font-size:clamp(12px,1.1vw,36px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--cream);font-family:var(--sans);font-weight:300;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.ring{position:fixed;pointer-events:none;opacity:.13;z-index:0}
+#app{position:relative;z-index:1;min-height:100vh}
+.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 6rem;gap:1.6rem}
+.label{margin:0;font-size:1.25rem;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.big{margin:0;font-family:var(--serif);font-weight:500;line-height:1;color:var(--cream)}
+.it{font-family:var(--serif);font-style:italic;color:var(--gold);margin:0;line-height:1.1}
+.body{margin:0;font-size:1.7rem;line-height:1.5;color:var(--muted);max-width:60rem}
+.ecg{display:block}
+.btn{border:1px solid var(--gold);background:transparent;color:var(--cream);padding:.9rem 2.2rem;border-radius:999px;font-size:1.25rem;font-weight:400;letter-spacing:.08em;min-height:44px;transition:background .2s}
+.btn:hover,.btn:focus-visible{background:var(--gold-soft);outline:none}
+.btn.primary{background:var(--gold);color:#3B2A20;font-weight:500}
+.btn.primary:hover{background:#E0A877}
+.btn.small{font-size:1rem;padding:.55rem 1.3rem}
+.row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;width:min(64rem,100%)}
+.names label{display:flex;flex-direction:column;gap:.4rem;font-size:.95rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);text-align:left}
+.names input{background:var(--bg2);border:1px solid var(--gold-line);border-radius:.6rem;padding:.8rem 1rem;font-size:1.4rem;letter-spacing:0;text-transform:none;color:var(--cream)}
+.hint{font-size:1rem;color:var(--muted);margin:0}
+.kbd{display:inline-block;border:1px solid var(--gold-line);border-radius:.3rem;padding:0 .4rem;font-size:.85rem}
+/* question */
+.qtop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:90rem}
+.qtext{font-family:var(--serif);font-weight:500;font-size:4rem;line-height:1.1;margin:0;max-width:80rem}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;width:100%;max-width:90rem}
+.opt{display:flex;align-items:center;gap:1.4rem;text-align:left;background:var(--bg2);border:1px solid var(--gold-line);border-radius:1rem;padding:1.4rem 1.8rem;font-size:2rem;min-height:6rem;transition:opacity .4s,background .4s,border-color .4s}
+.opt .let{flex:none;width:3.2rem;height:3.2rem;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1.8rem;color:var(--gold)}
+.opt.right{background:var(--gold-soft);border-color:var(--gold);border-width:2px}
+.opt.right .let{background:var(--gold);color:#3B2A20}
+.opt.wrong{opacity:.3}
+.timer{position:relative;width:6rem;height:6rem}
+.timer span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:2.4rem}
+.msg{width:100%;max-width:80rem;border-top:1px solid var(--gold-line);padding-top:1.4rem;display:flex;flex-direction:column;gap:1rem;align-items:center}
+.msg p{margin:0;font-family:var(--serif);font-style:italic;font-size:2.2rem;line-height:1.3;color:var(--cream)}
+.chips{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.chip{border:1px solid var(--gold-line);background:transparent;border-radius:999px;padding:.6rem 1.4rem;font-size:1.25rem;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--gold);color:#3B2A20;border-color:var(--gold);font-weight:500}
+/* score */
+.board{display:flex;flex-direction:column;gap:.9rem;width:min(56rem,100%)}
+.prow{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:1.2rem;background:var(--bg2);border:1px solid var(--gold-line);border-radius:1rem;padding:1rem 1.6rem;font-size:1.9rem;text-align:left}
+.prow.first{border-color:var(--gold);background:var(--gold-soft)}
+.prow .pos{font-family:var(--serif);color:var(--gold);font-size:2.2rem}
+.prow .pts{font-family:var(--serif);font-size:2.4rem}
+.bar{height:.35rem;background:var(--bg3);border-radius:1rem;grid-column:2/4;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:1rem;transition:width .8s}
+/* editor */
+.ed{max-width:72rem;margin:0 auto;padding:3rem 2rem 6rem;text-align:left;font-size:1rem}
+.ed h1{font-family:var(--serif);font-weight:500;font-size:2.6rem;margin:0 0 .4rem}
+.ed h2{font-family:var(--serif);font-weight:500;font-size:1.9rem;margin:2.4rem 0 1rem;color:var(--gold)}
+.card{background:var(--bg2);border:1px solid var(--gold-line);border-radius:.8rem;padding:1.2rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:.7rem}
+.card.todo{border-style:dashed}
+.card .head{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ed label{font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);display:flex;flex-direction:column;gap:.3rem}
+.ed input[type=text],.ed textarea,.ed select{background:var(--bg);border:1px solid var(--gold-line);border-radius:.4rem;padding:.55rem .7rem;font-size:1rem;letter-spacing:0;text-transform:none;color:var(--cream);width:100%}
+.ed textarea{min-height:3.2rem;resize:vertical}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.oline{display:flex;gap:.5rem;align-items:center}
+.oline input[type=radio]{accent-color:var(--gold);width:1.2rem;height:1.2rem;flex:none}
+.tag{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--gold-line);color:var(--muted)}
+.tag.ok{border-color:var(--gold);color:var(--gold)}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:1rem 0;border-bottom:1px solid var(--gold-line);display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.dlg{position:fixed;inset:0;background:rgba(20,12,8,.8);display:flex;align-items:center;justify-content:center;z-index:20;padding:2rem}
+.dlg .box{background:var(--bg2);border:1px solid var(--gold);border-radius:1rem;padding:1.6rem;width:min(44rem,100%);display:flex;flex-direction:column;gap:1rem;font-size:1rem}
+.dlg textarea{min-height:12rem;background:var(--bg);border:1px solid var(--gold-line);border-radius:.4rem;color:var(--cream);padding:.6rem;font-family:monospace;font-size:.85rem}
+.fs{position:fixed;right:1.2rem;bottom:1.2rem;z-index:10;opacity:.55}
+.fs:hover{opacity:1}
+@media (max-width:700px){
+  html{font-size:13px}
+  .screen{padding:3rem 1.4rem}
+  .names,.opts,.ogrid{grid-template-columns:minmax(0,1fr)}
+  .qtext{font-size:2.6rem}
+}
+</style>
+</head>
+<body>
+<svg class="ring" aria-hidden="true" viewBox="-100 -100 200 200" id="ring" style="width:70vw;height:70vw;right:-22vw;top:-22vw" stroke="#D29360" fill="none"></svg>
+<main id="app"></main>
+<button class="btn small fs" id="fsBtn" type="button" aria-label="Tela cheia">Tela cheia</button>
+<div id="dlg"></div>
+
+<script>
+/* ---------- conteúdo padrão ---------- */
+const ROUNDS = {
+  1: {name: 'O mundo nos 60 anos do Russo', sub: 'Enquanto ele vivia, o mundo também mudava.'},
+  2: {name: 'A vida do Russo', sub: 'Trabalho, luta, amor e família.'},
+  3: {name: 'Manias e coração', sub: 'Os detalhes que só quem convive sabe.'}
+};
+const P = (q, m, r, c) => {
+  const o = ['[Opção errada]', '[Opção errada]', '[Opção errada]', '[Opção errada]'];
+  o[c] = '[Resposta certa]';
+  return {r, q, o, c, m};
+};
+const DEFAULT = {
+  questions: [
+    {r:1, q:'Em que ano o homem pisou na Lua pela primeira vez?', o:['1965','1969','1972','1975'], c:1,
+     m:'Um pequeno passo para o homem… e o Russo já estava por aqui, dando os primeiros passos dele também.'},
+    {r:1, q:'Em que ano o Brasil foi tricampeão do mundo, no México?', o:['1962','1970','1982','1994'], c:1,
+     m:'Pelé, Tostão, Jairzinho… e um Russo ainda pequeno, sem ideia de quantas Copas ainda ia sofrer na frente da TV.'},
+    {r:1, q:'Em que ano caiu o Muro de Berlim?', o:['1985','1989','1991','1995'], c:1,
+     m:'Enquanto o mundo derrubava muros, o Russo construía os dele: trabalho, casa e família.'},
+    {r:1, q:'Em que ano o Real virou a moeda do Brasil?', o:['1986','1990','1994','1998'], c:2,
+     m:'Cruzeiro, cruzado, cruzado novo… o Russo sobreviveu a todas as moedas — e a todos os boletos.'},
+    {r:1, q:'Em que ano as notas e moedas de euro começaram a circular na Espanha?', o:['1999','2002','2005','2008'], c:1,
+     m:'A peseta virou euro, o cruzeiro virou real. Ele já viu mais moedas mudarem do que muita gente viu Copas.'},
+    {r:1, q:'Em que ano foi lançado o primeiro iPhone?', o:['2001','2004','2007','2010'], c:2,
+     m:'Do telefone de disco ao celular: o Russo atravessou todas as tecnologias (algumas com mais paciência que outras).'},
+    {r:1, q:'Em que ano a Espanha foi campeã do mundo de futebol pela primeira vez?', o:['1982','2002','2010','2014'], c:2,
+     m:'Gol de Iniesta na prorrogação. Tem coisa boa que demora, mas chega — tipo os 60 anos.'},
+    {r:1, q:'Quantos dias o Russo já viveu?', o:['15.000','21.915','30.000','60.000'], c:1,
+     m:'21.915 dias. Os bons, os difíceis e os que ninguém viu — todos somaram.'},
+    {r:1, q:'Quantas vezes o coração do Russo já bateu?', o:['22 milhões','220 milhões','2,2 bilhões','22 bilhões'], c:2,
+     m:'Mais de 2 bilhões de batidas. E uma boa parte delas foi por cada pessoa que está nesta sala.'},
+
+    {r:2, q:'Há quantos anos o Russo está casado?', o:['30 anos','33 anos','36 anos','40 anos'], c:2,
+     m:'36 anos dividindo a mesa, as contas, os sonhos e o controle remoto.'},
+    {r:2, q:'Desde que idade, mais ou menos, o Russo trabalha?', o:['14 anos','16 anos','18 anos','21 anos'], c:2,
+     m:'Mais de 40 anos de trabalho e de luta. E nunca faltou nada em casa.'},
+    {r:2, q:'São 3 da manhã e você precisa de carona para voltar de uma festa. O que o Russo faz?', o:['Manda pegar um táxi','Diz para dormir na casa de alguém','Pega o carro e vai buscar','Finge que não viu a mensagem'], c:2,
+     m:'Escola, faculdade, trabalho ou festa: a hora que for, ele leva e busca.'},
+    {r:2, q:'Alguém da família se machucou. Qual é a reação do Russo?', o:['Cuida do machucado e ainda dá bronca','Ri e tira foto','Manda resolver sozinho','Nem percebe'], c:0,
+     m:'Briga porque se preocupa. E sempre foi ele quem cuidou das nossas feridas e dores.'},
+    {r:2, q:'Para quem o Russo sempre compra o melhor?', o:['Para ele mesmo','Para o carro','Para a família, e nunca para ele','Para o Vasco'], c:2,
+     m:'Não mede esforços para dar o melhor a quem ama.'},
+    {r:2, q:'Qual destas tarefas é a cara do Russo?', o:['Passar roupa','Lavar os sapatos','Costurar','Regar as plantas'], c:1,
+     m:'Sapato limpo nesta família tem nome: Russo.'},
+    {r:2, q:'Quantas vezes o Russo já fez feijão na vida?', o:['Nenhuma','Uma única vez','Umas dez','Toda semana'], c:1,
+     m:'Uma vez só. Foi histórico, e nunca mais se repetiu.'},
+    {r:2, q:'Na churrasqueira, o Russo é…', o:['O que queima tudo','O que só come','O mestre do churrasco','O que pede delivery'], c:2,
+     m:'Churrasco do Russo não tem concorrência.'},
+    {r:2, q:'Além de dirigir, o que mais o Russo gosta de fazer?', o:['Administrar','Pintar quadros','Dançar','Cuidar do jardim'], c:0,
+     m:'Gosta de dirigir o carro e de dirigir tudo, inclusive as contas da casa.'},
+
+    {r:3, q:'Qual é o time do coração do Russo?', o:['Flamengo','Vasco da Gama','Fluminense','Botafogo'], c:1,
+     m:'Mais de 2 bilhões de batidas, e algumas bem aceleradas em dia de jogo do Vasco.'},
+    {r:3, q:'O que acontece quando o Vasco perde?', o:['Ele nem liga','Fica com raiva (e o Vasco sempre perde)','Comemora mesmo assim','Troca de time'], c:1,
+     m:'Fica bravo, reclama… e no jogo seguinte está lá de novo.'},
+    {r:3, q:'Quanto tempo o Russo passa lavando o carro todo domingo?', o:['15 minutos','1 hora','Quase 3 horas','Ele leva no lava-jato'], c:2,
+     m:'Muito certinho: se é para fazer, é para fazer muito bem.'},
+    {r:3, q:'O que o Russo faz dormindo, sem perceber?', o:['Fala dormindo','Ronca cantando','Coça um dedão do pé com o outro dedão','Anda pela casa'], c:2,
+     m:'Ninguém sabe como, mas ele consegue.'},
+    {r:3, q:'O que o Russo PRECISA fazer antes de sair de casa?', o:['Tomar um café','Ver a previsão do tempo','Lavar o carro','Ir ao banheiro (o famoso número 2)'], c:3,
+     m:'Sem isso, não tem saída. Literalmente.'},
+    {r:3, q:'O que o Russo mais gosta de jogar?', o:['Golfe','Farpas: provoca todo mundo','Videogame','Badminton'], c:1,
+     m:'Brincalhão: solta a farpa e fica esperando a reação.'},
+    {r:3, q:'Qual é o programa preferido do Russo?', o:['Ficar sozinho em casa','Fazer feijão','Estar com a família e os amigos','Acampar sozinho'], c:2,
+     m:'Casa cheia de família e de amigos é casa feliz.'},
+    {r:3, q:'Quando tem algo novo para fazer, o Russo fica…', o:['Com preguiça','Empolgado','Desligado','Indiferente'], c:1,
+     m:'Empolgado, certinho, brincalhão e protetor. Esse é o Russo.'}
+  ],
+  players: ['Russo', 'Jogador 2', 'Jogador 3', 'Jogador 4', 'Jogador 5'],
+  presente: {
+    russo: 0, meta: null,
+    texto: 'Um presente que guarda a história de quem veio antes de você.',
+    rep: {q:'O que é mais importante para o Russo?', o:['O carro','O Vasco','A família','O churrasco'], c:2}
+  },
+  v: 3
+};
+const KEY = 'quiz-russo-v1';
+const POINTS = 100, SECONDS = 30;
+
+/* ---------- estado ---------- */
+const filled = s => s && s.trim() && !/\[.*\]/.test(s);
+const ready = q => filled(q.q) && q.o.every(filled);
+let data = load();
+let G = null;          // jogo em andamento
+let view = 'home';
+let timerId = null;
+
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+function load(){
+  try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); if (d && d.questions){ d.players = d.players || []; while (d.players.length < 5) d.players.push(`Jogador ${d.players.length+1}`); return migrate(d); } } } catch(e){}
+  return clone(DEFAULT);
+}
+function migrate(d){
+  delete d.cofre;
+  if (!d.presente){
+    d.presente = clone(DEFAULT.presente);
+    const ri = d.players.findIndex(n => /russo/i.test(n || ''));
+    d.presente.russo = ri >= 0 ? ri : 0;
+  }
+  if (!d.v || d.v < 2){
+    d.questions = d.questions.filter(ready);
+    const have = new Set(d.questions.map(q => q.q.trim().toLowerCase()));
+    DEFAULT.questions.filter(q => q.r > 1 && !have.has(q.q.trim().toLowerCase())).forEach(q => d.questions.push(clone(q)));
+  }
+  d.v = 3;
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){}
+  return d;
+}
+const KEYSVG = (s, c = '#D29360') => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3"></path><path d="M16 7l3 3"></path><path d="M18.5 4.5l2 2"></path></svg>`;
+const LOCK = open => `<svg aria-hidden="true" viewBox="0 0 48 48" width="160" height="160" fill="none" stroke="#D29360" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="21" width="30" height="22" rx="4"></rect><path d="${open ? 'M16 21v-7a8 8 0 0 1 15.5-2.8' : 'M16 21v-7a8 8 0 0 1 16 0v7'}"></path><circle cx="24" cy="31" r="2.5"></circle><path d="M24 33.5v3.5"></path></svg>`;
+function meta(){ const m = parseInt(data.presente.meta, 10); return m > 0 ? Math.min(m, G ? G.list.length : m) : Math.max(1, Math.ceil((G ? G.list.length : data.questions.filter(ready).length) / 2)); }
+function rName(){ return data.players[data.presente.russo] || 'Russo'; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- decoração ---------- */
+(function ring(){
+  let h = '<circle r="98" stroke-width=".5"></circle>';
+  for (let i = 0; i < 60; i++){
+    const a = (i*6 - 90) * Math.PI/180, r1 = i%5 ? 87 : 80;
+    h += `<line x1="${(r1*Math.cos(a)).toFixed(2)}" y1="${(r1*Math.sin(a)).toFixed(2)}" x2="${(95*Math.cos(a)).toFixed(2)}" y2="${(95*Math.sin(a)).toFixed(2)}" stroke-width="${i%5 ? .6 : 1.2}"></line>`;
+  }
+  document.getElementById('ring').innerHTML = h;
+})();
+const ECG = w => `<svg class="ecg" aria-hidden="true" viewBox="0 0 900 100" style="width:${w}rem;height:${w/9}rem"><polyline points="0,50 370,50 392,50 408,32 424,50 440,50 458,4 480,96 500,50 520,50 536,38 552,50 900,50" fill="none" stroke="#D29360" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>`;
+
+/* ---------- telas ---------- */
+const app = document.getElementById('app');
+function render(){
+  clearInterval(timerId);
+  const fn = {home, round, question, score, final, presente, repescagem, parabens, closing, editor}[view];
+  app.innerHTML = fn();
+  bind();
+  if (view === 'question' && !G.revealed) startTimer();
+  if (view === 'parabens') startParabens();
+  window.scrollTo(0,0);
+}
+
+function home(){
+  const ok = data.questions.filter(ready).length, todo = data.questions.length - ok;
+  return `<section class="screen">
+    <p class="label">60 anos · 21.915 dias</p>
+    <h1 class="big" style="font-size:7rem">Quem conhece<br>o Russo?</h1>
+    ${ECG(30)}
+    <div class="names">
+      ${data.players.map((p,i)=>`<label>Jogador ${i+1}<input type="text" data-player="${i}" value="${esc(p)}" maxlength="20"></label>`).join('')}
+    </div>
+    <div class="row">
+      <button class="btn primary" type="button" data-act="start" ${ok ? '' : 'disabled'}>Começar o jogo</button>
+      <button class="btn" type="button" data-act="edit">Editar perguntas</button>
+    </div>
+    <p class="hint">${ok} perguntas prontas${todo ? ` · ${todo} ainda precisam ser preenchidas (só entram no jogo depois de preenchidas)` : ''}</p>
+    <p class="hint">${KEYSVG(20)} Desafio do presente: cada acerto de ${esc(rName())} vale uma chave. Com ${meta()} chaves, o presente é desbloqueado.</p>
+    <p class="hint">Durante o jogo: <span class="kbd">Espaço</span> revela e avança · <span class="kbd">1</span>–<span class="kbd">5</span> marcam quem acertou</p>
+  </section>`;
+}
+
+function round(){
+  const r = ROUNDS[G.list[G.i].r];
+  return `<section class="screen">
+    <p class="label">Rodada ${G.list[G.i].r}</p>
+    <h2 class="big" style="font-size:6.5rem">${esc(r.name)}</h2>
+    <p class="it" style="font-size:3rem">${esc(r.sub)}</p>
+    ${ECG(26)}
+    <button class="btn primary" type="button" data-act="go">Vamos lá</button>
+  </section>`;
+}
+
+function question(){
+  const q = G.list[G.i], rv = G.revealed;
+  return `<section class="screen" style="gap:1.8rem">
+    <div class="qtop">
+      <p class="label">Rodada ${q.r} · Pergunta ${G.i+1} de ${G.list.length}</p>
+      ${rv ? '' : `<div class="timer" aria-label="Tempo restante"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(210,147,96,.2)" stroke-width="5"></circle><circle id="tc" cx="50" cy="50" r="44" fill="none" stroke="#D29360" stroke-width="5" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s linear"></circle></svg><span id="tn">${SECONDS}</span></div>`}
+    </div>
+    <h2 class="qtext">${esc(q.q)}</h2>
+    <div class="opts">
+      ${q.o.map((o,i)=>`<div class="opt ${rv ? (i===q.c ? 'right' : 'wrong') : ''}"><span class="let">${'ABCD'[i]}</span><span>${esc(o)}</span></div>`).join('')}
+    </div>
+    ${rv ? `<div class="msg">
+        ${filled(q.m) ? `<p>${esc(q.m)}</p>` : ''}
+        <div class="chips"><span class="hint">Quem acertou?</span>
+          ${data.players.map((p,i)=>`<button class="chip" type="button" data-hit="${i}" aria-pressed="${G.hits[i]}">${i === data.presente.russo ? KEYSVG(18, 'currentColor') + ' ' : ''}${esc(p)}</button>`).join('')}
+        </div>
+        <p class="hint" id="keysLive">${keysLine()}</p>
+        <button class="btn primary" type="button" data-act="next">${G.i+1 < G.list.length ? 'Próxima' : 'Ver resultado'}</button>
+      </div>`
+    : `<button class="btn primary" type="button" data-act="reveal">Revelar resposta</button>`}
+  </section>`;
+}
+
+function keysNow(){ return G.keys + (G.hits[data.presente.russo] ? 1 : 0); }
+function keysLine(){ return `${KEYSVG(22)} Chaves do presente de ${esc(rName())}: ${keysNow()} de ${meta()}`; }
+function keysBar(){
+  const k = Math.min(G.keys, meta()), m = meta();
+  return `<div style="width:min(56rem,100%);display:flex;flex-direction:column;gap:.6rem;align-items:center">
+    <p class="hint" style="font-size:1.4rem">${KEYSVG(26)} Chaves do presente de ${esc(rName())}: ${G.keys} de ${m}</p>
+    <div class="bar" style="width:100%;height:.7rem"><i style="width:${k/m*100}%"></i></div></div>`;
+}
+function ranking(){
+  return data.players.map((n,i)=>({n, s:G.scores[i]})).sort((a,b)=>b.s-a.s);
+}
+function boardHtml(){
+  const rk = ranking(), max = Math.max(POINTS, rk[0].s);
+  return `<div class="board">${rk.map((p,i)=>`<div class="prow ${i===0 && p.s>0 ? 'first' : ''}"><span class="pos">${i+1}º</span><span>${esc(p.n)}</span><span class="pts">${p.s}</span><div class="bar"><i style="width:${p.s/max*100}%"></i></div></div>`).join('')}</div>`;
+}
+function score(){
+  const rNext = G.list[G.i] ? G.list[G.i].r : null;
+  return `<section class="screen">
+    <p class="label">Fim da rodada ${G.list[G.i-1].r}</p>
+    <h2 class="big" style="font-size:5rem">Placar parcial</h2>
+    ${boardHtml()}
+    ${keysBar()}
+    <button class="btn primary" type="button" data-act="toround">Rodada ${rNext}</button>
+  </section>`;
+}
+function final(){
+  const rk = ranking(), top = rk.filter(p=>p.s===rk[0].s && p.s>0);
+  const names = top.map(p=>esc(p.n)).join(' e ');
+  return `<section class="screen">
+    <p class="label">Resultado final</p>
+    <p class="it" style="font-size:3rem">Quem mais conhece o Russo ${top.length>1 ? 'são' : 'é'}…</p>
+    <h2 class="big" style="font-size:7rem">${names || 'Ninguém… ainda!'}</h2>
+    ${boardHtml()}
+    <p class="body">Mas ninguém conhece o Russo tão bem quanto os 21.915 dias que ele viveu.</p>
+    <button class="btn primary" type="button" data-act="topresente">E o presente do ${esc(rName())}?</button>
+  </section>`;
+}
+function presente(){
+  const ok = G.keys >= meta() || G.won;
+  if (ok) return `<section class="screen">
+    ${LOCK(true)}
+    <p class="label">Presente desbloqueado</p>
+    <h2 class="big" style="font-size:6.5rem">${esc(rName())}, o presente é seu!</h2>
+    ${G.won === 'mesmo' ? `<p class="it" style="font-size:2.6rem">Não acertou… mas a família decidiu: é seu mesmo assim.</p>` : `<p class="it" style="font-size:2.6rem">${G.keys} ${G.keys === 1 ? 'chave conquistada' : 'chaves conquistadas'}</p>`}
+    ${ECG(26)}
+    ${filled(data.presente.texto) ? `<p class="body">${esc(data.presente.texto)}</p>` : ''}
+    <button class="btn primary" type="button" data-act="parabens">Hora do parabéns</button>
+  </section>`;
+  const falta = meta() - G.keys;
+  return `<section class="screen">
+    ${LOCK(false)}
+    <p class="label">O presente do ${esc(rName())}</p>
+    <h2 class="big" style="font-size:6rem">Faltou ${falta} ${falta === 1 ? 'chave' : 'chaves'}…</h2>
+    <p class="it" style="font-size:2.6rem">Mas o tempo sempre dá uma segunda chance.</p>
+    ${keysBar()}
+    <button class="btn primary" type="button" data-act="torep">Pergunta de repescagem</button>
+  </section>`;
+}
+function repescagem(){
+  const q = data.presente.rep, rv = G.repRev;
+  return `<section class="screen" style="gap:1.8rem">
+    <p class="label">Repescagem · só ${esc(rName())} responde</p>
+    <h2 class="qtext">${esc(q.q)}</h2>
+    <div class="opts">
+      ${q.o.map((o,i)=>`<div class="opt ${rv ? (i===q.c ? 'right' : 'wrong') : ''}"><span class="let">${'ABCD'[i]}</span><span>${esc(o)}</span></div>`).join('')}
+    </div>
+    ${rv ? `<div class="row">
+        <button class="btn primary" type="button" data-act="repok">Acertou: abrir o presente</button>
+        <button class="btn" type="button" data-act="repno">Errou</button>
+      </div>` : `<button class="btn primary" type="button" data-act="reprev">Revelar resposta</button>`}
+  </section>`;
+}
+function parabens(){
+  return `<section class="screen">
+    <p class="label">Hora do parabéns</p>
+    <p class="it" style="font-size:3rem">60 segundos para os 60 anos</p>
+    <div class="timer" style="width:22rem;height:22rem"><svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(210,147,96,.2)" stroke-width="3"></circle><circle id="tc" cx="50" cy="50" r="44" fill="none" stroke="#D29360" stroke-width="3" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s linear"></circle></svg><span id="tn" style="font-size:9rem">60</span></div>
+    <p class="body" id="pmsg">Apaguem as luzes, acendam a vela de 60 e preparem a voz.</p>
+    <button class="btn primary" type="button" data-act="close">Encerrar</button>
+  </section>`;
+}
+function startParabens(){
+  let t = 60; const tc = document.getElementById('tc'), tn = document.getElementById('tn'), pm = document.getElementById('pmsg');
+  timerId = setInterval(()=>{
+    t--; if (tn) tn.textContent = Math.max(t,0);
+    if (tc) tc.style.strokeDashoffset = 276.5 * (1 - t/60);
+    if (t === 10 && pm) pm.textContent = 'Todo mundo junto: parabéns pra você…';
+    if (t <= 0){ clearInterval(timerId); if (tn) tn.textContent = '0'; if (pm) pm.textContent = 'Faça um pedido, Russo, e apague a vela!'; }
+  }, 1000);
+}
+function closing(){
+  return `<section class="screen">
+    <h2 class="big" style="font-size:7rem">O tempo passou.</h2>
+    <p class="it" style="font-size:7rem">O amor ficou.</p>
+    ${ECG(36)}
+    <p class="body">21.915 dias e mais de 2 bilhões de batidas do coração.</p>
+    <p class="big" style="font-size:4rem">Feliz 60 anos, Russo!</p>
+    <button class="btn small" type="button" data-act="home">Voltar ao início</button>
+  </section>`;
+}
+
+/* ---------- editor ---------- */
+function editor(){
+  const q = data.questions.map((x,i)=>`<div class="card ${ready(x) ? '' : 'todo'}">
+      <div class="head">
+        <span class="tag ${ready(x) ? 'ok' : ''}">${ready(x) ? 'Pronta' : 'Falta preencher'}</span>
+        <div class="row" style="justify-content:flex-end">
+          <label style="flex-direction:row;align-items:center;gap:.5rem">Rodada
+            <select data-q="${i}" data-f="r" style="width:auto">${[1,2,3].map(r=>`<option value="${r}" ${x.r==r?'selected':''}>${r} · ${esc(ROUNDS[r].name)}</option>`).join('')}</select>
+          </label>
+          <button class="btn small" type="button" data-del="${i}" aria-label="Apagar pergunta ${i+1}">Apagar</button>
+        </div>
+      </div>
+      <label>Pergunta ${i+1}<input type="text" data-q="${i}" data-f="q" value="${esc(x.q)}"></label>
+      <div class="ogrid">${x.o.map((o,j)=>`<div class="oline">
+          <input type="radio" name="c${i}" data-q="${i}" data-f="c" value="${j}" ${x.c===j?'checked':''} aria-label="Marcar ${'ABCD'[j]} como certa">
+          <label style="flex:1">${'ABCD'[j]}${x.c===j?' · certa':''}<input type="text" data-q="${i}" data-f="o" data-j="${j}" value="${esc(o)}"></label>
+        </div>`).join('')}</div>
+      <label>Mensagem que aparece depois da resposta<textarea data-q="${i}" data-f="m">${esc(x.m)}</textarea></label>
+    </div>`).join('');
+  return `<div class="ed">
+    <div class="sticky">
+      <div><h1>Perguntas</h1><p class="hint">Tudo é salvo sozinho neste navegador. Troque o que estiver entre [colchetes] e marque a resposta certa (varie entre A, B, C e D).</p></div>
+      <div class="row">
+        <button class="btn small" type="button" data-act="export">Copiar backup</button>
+        <button class="btn small" type="button" data-act="import">Colar backup</button>
+        <button class="btn small" type="button" data-act="reset">Restaurar original</button>
+        <button class="btn small primary" type="button" data-act="home">Pronto</button>
+      </div>
+    </div>
+    <h2>Desafio do presente</h2>
+    <div class="card">
+      <p class="hint" style="margin:0">Cada acerto do Russo vale uma chave. Quando ele junta as chaves necessárias, aparece a tela "Presente desbloqueado". Se faltar, ele ganha uma pergunta de repescagem.</p>
+      <div class="ogrid">
+        <label>Quem é o Russo no jogo<select data-pr="russo">${data.players.map((n,i)=>`<option value="${i}" ${data.presente.russo==i?'selected':''}>Jogador ${i+1} · ${esc(n)}</option>`).join('')}</select></label>
+        <label>Chaves necessárias (vazio = metade das perguntas)<input type="text" inputmode="numeric" data-pr="meta" value="${esc(data.presente.meta ?? '')}"></label>
+      </div>
+      <label>Frase da tela do presente desbloqueado<textarea data-pr="texto">${esc(data.presente.texto)}</textarea></label>
+      <label>Pergunta de repescagem<input type="text" data-pr="rq" value="${esc(data.presente.rep.q)}"></label>
+      <div class="ogrid">${data.presente.rep.o.map((o,j)=>`<div class="oline">
+          <input type="radio" name="repc" data-pr="rc" value="${j}" ${data.presente.rep.c===j?'checked':''} aria-label="Marcar ${'ABCD'[j]} como certa">
+          <label style="flex:1">${'ABCD'[j]}${data.presente.rep.c===j?' · certa':''}<input type="text" data-pr="ro" data-j="${j}" value="${esc(o)}"></label>
+        </div>`).join('')}</div>
+    </div>
+    <h2>Perguntas</h2>${q}
+    <button class="btn" type="button" data-act="addq">+ Adicionar pergunta</button>
+  </div>`;
+}
+
+function dialog(html){ document.getElementById('dlg').innerHTML = html ? `<div class="dlg" role="dialog" aria-modal="true"><div class="box">${html}</div></div>` : ''; bindDlg(); }
+function bindDlg(){
+  const d = document.getElementById('dlg');
+  d.querySelectorAll('[data-dlg]').forEach(b => b.onclick = () => {
+    const a = b.dataset.dlg;
+    if (a === 'close') dialog('');
+    if (a === 'reset'){ data = clone(DEFAULT); save(); dialog(''); render(); }
+    if (a === 'apply'){
+      try { const d2 = JSON.parse(d.querySelector('textarea').value); if (!d2.questions) throw 0; data = migrate(d2); save(); dialog(''); render(); }
+      catch(e){ d.querySelector('.err').textContent = 'Não consegui ler esse backup. Confira se colou o texto inteiro.'; }
+    }
+    if (a === 'copy'){
+      const t = d.querySelector('textarea');
+      try { navigator.clipboard.writeText(t.value).then(()=>{ b.textContent = 'Copiado!'; }, ()=>{ t.select(); b.textContent = 'Selecione e copie (Ctrl+C)'; }); }
+      catch(e){ t.select(); b.textContent = 'Selecione e copie (Ctrl+C)'; }
+    }
+  });
+}
+
+/* ---------- jogo ---------- */
+function startGame(){
+  const list = [1,2,3].flatMap(r => data.questions.filter(q => q.r == r && ready(q)));
+  G = {list, i:0, revealed:false, hits:data.players.map(()=>false), scores:data.players.map(()=>0), keys:0, won:false, repRev:false};
+  view = 'round'; render();
+}
+function startTimer(){
+  let t = SECONDS; const tc = document.getElementById('tc'), tn = document.getElementById('tn');
+  timerId = setInterval(()=>{
+    t--; if (tn) tn.textContent = Math.max(t,0);
+    if (tc) tc.style.strokeDashoffset = 276.5 * (1 - t/SECONDS);
+    if (t <= 0){ clearInterval(timerId); if (tn) tn.textContent = '0'; }
+  }, 1000);
+}
+function act(a){
+  if (a === 'start') startGame();
+  else if (a === 'edit'){ view = 'editor'; render(); }
+  else if (a === 'home'){ view = 'home'; render(); }
+  else if (a === 'go'){ view = 'question'; render(); }
+  else if (a === 'toround'){ view = 'round'; render(); }
+  else if (a === 'reveal'){ G.revealed = true; render(); }
+  else if (a === 'next'){
+    G.hits.forEach((h,i)=>{ if (h) G.scores[i] += POINTS; });
+    if (G.hits[data.presente.russo]) G.keys++;
+    const prevR = G.list[G.i].r; G.i++; G.revealed = false; G.hits = data.players.map(()=>false);
+    if (G.i >= G.list.length) view = 'final';
+    else view = G.list[G.i].r !== prevR ? 'score' : 'question';
+    render();
+  }
+  else if (a === 'parabens'){ view = 'parabens'; render(); }
+  else if (a === 'topresente'){ view = 'presente'; render(); }
+  else if (a === 'torep'){ G.repRev = false; view = 'repescagem'; render(); }
+  else if (a === 'reprev'){ G.repRev = true; render(); }
+  else if (a === 'repok'){ G.won = 'repescagem'; view = 'presente'; render(); }
+  else if (a === 'repno'){ G.won = 'mesmo'; view = 'presente'; render(); }
+  else if (a === 'close'){ view = 'closing'; render(); }
+  else if (a === 'addq'){ data.questions.push(P('[Nova pergunta]', '', 3, 0)); save(); render(); }
+  else if (a === 'reset') dialog(`<p style="margin:0;font-size:1.2rem">Voltar para as perguntas originais? Tudo o que você escreveu será apagado.</p><div class="row" style="justify-content:flex-end"><button class="btn small" type="button" data-dlg="close">Cancelar</button><button class="btn small primary" type="button" data-dlg="reset">Restaurar</button></div>`);
+  else if (a === 'export') dialog(`<p style="margin:0;font-size:1.2rem">Guarde este texto para levar as perguntas para outro computador ou para a TV.</p><textarea readonly>${esc(JSON.stringify(data))}</textarea><div class="row" style="justify-content:flex-end"><button class="btn small" type="button" data-dlg="close">Fechar</button><button class="btn small primary" type="button" data-dlg="copy">Copiar</button></div>`);
+  else if (a === 'import') dialog(`<p style="margin:0;font-size:1.2rem">Cole aqui o backup copiado em outro navegador.</p><textarea></textarea><p class="err hint" style="color:#E0A877"></p><div class="row" style="justify-content:flex-end"><button class="btn small" type="button" data-dlg="close">Cancelar</button><button class="btn small primary" type="button" data-dlg="apply">Usar este backup</button></div>`);
+}
+function bind(){
+  app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(b.dataset.act));
+  app.querySelectorAll('[data-player]').forEach(inp => inp.oninput = () => { data.players[+inp.dataset.player] = inp.value || `Jogador ${+inp.dataset.player+1}`; save(); });
+  app.querySelectorAll('[data-hit]').forEach(b => b.onclick = () => { const i = +b.dataset.hit; G.hits[i] = !G.hits[i]; b.setAttribute('aria-pressed', G.hits[i]); const cl = document.getElementById('keysLive'); if (cl) cl.innerHTML = keysLine(); });
+  app.querySelectorAll('[data-q]').forEach(el => {
+    const ev = el.type === 'radio' || el.tagName === 'SELECT' ? 'onchange' : 'oninput';
+    el[ev] = () => {
+      const q = data.questions[+el.dataset.q], f = el.dataset.f;
+      if (f === 'o') q.o[+el.dataset.j] = el.value;
+      else if (f === 'c') q.c = +el.value;
+      else if (f === 'r') q.r = +el.value;
+      else q[f] = el.value;
+      save();
+      if (f === 'c') render();
+      else { const card = el.closest('.card'), tag = card.querySelector('.tag'), ok = ready(q);
+        card.classList.toggle('todo', !ok); tag.classList.toggle('ok', ok); tag.textContent = ok ? 'Pronta' : 'Falta preencher'; }
+    };
+  });
+  app.querySelectorAll('[data-pr]').forEach(el => {
+    const f = el.dataset.pr, ev = el.type === 'radio' || el.tagName === 'SELECT' ? 'onchange' : 'oninput';
+    el[ev] = () => {
+      const pr = data.presente;
+      if (f === 'russo') pr.russo = +el.value;
+      else if (f === 'meta'){ const v = parseInt(el.value, 10); pr.meta = v > 0 ? v : null; }
+      else if (f === 'texto') pr.texto = el.value;
+      else if (f === 'rq') pr.rep.q = el.value;
+      else if (f === 'ro') pr.rep.o[+el.dataset.j] = el.value;
+      else if (f === 'rc') pr.rep.c = +el.value;
+      save();
+      if (f === 'rc') render();
+    };
+  });
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { data.questions.splice(+b.dataset.del,1); save(); render(); });
+}
+document.addEventListener('keydown', e => {
+  if (view === 'editor' || view === 'home' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === ' ' || e.key === 'Enter'){
+    e.preventDefault();
+    const b = app.querySelector('.btn.primary'); if (b) b.click();
+  } else if (view === 'question' && G.revealed && /^[1-5]$/.test(e.key)){
+    const b = app.querySelector(`[data-hit="${+e.key-1}"]`); if (b) b.click();
+  }
+});
+document.getElementById('fsBtn').onclick = () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else { const p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(()=>{}); }
+  } catch(e){}
+};
+render();
+</script>
+</body>
+</html>
